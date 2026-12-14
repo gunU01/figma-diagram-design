@@ -51,7 +51,7 @@ function arrowHead(parent, cx, cy, deg, color, w = 10, h = 9) {
 }
 
 // Connector through points [[x, y], ...] with a head on the last segment.
-function connector(parent, points, color, weight = 1.5) {
+function connector(parent, points, color, { weight = 1.5, dash = false } = {}) {
   const v = figma.createVector();
   parent.appendChild(v);
   v.vectorPaths = [{
@@ -61,12 +61,27 @@ function connector(parent, points, color, weight = 1.5) {
   v.strokes = solid(color);
   v.strokeWeight = weight;
   v.fills = [];
+  if (dash) v.dashPattern = [4, 3];
   const [x0, y0] = points[points.length - 2];
   const [x1, y1] = points[points.length - 1];
   const deg = (Math.atan2(x1 - x0, y0 - y1) * 180) / Math.PI;
   const len = Math.hypot(x1 - x0, y1 - y0);
   const head = arrowHead(parent, x1 - ((x1 - x0) / len) * 4.5, y1 - ((y1 - y0) / len) * 4.5, deg, color);
   return [v, head];
+}
+
+// Boxed label centered on (cx, cy), for text sitting on a connector. Create it after the line.
+function edgeLabel(parent, text, cx, cy, { font, size = 11, color, fill, stroke }) {
+  const box = figma.createRectangle();
+  box.cornerRadius = 4;
+  box.fills = solid(fill);
+  if (stroke) box.strokes = solid(stroke);
+  parent.appendChild(box);
+  const t = label(parent, text, cx, cy, { font, size, color });
+  box.resize(t.width + 10, t.height + 2);
+  box.x = cx - box.width / 2;
+  box.y = cy - box.height / 2;
+  return [box, t];
 }
 
 // Segmented donut, clockwise from 12 o'clock, one segment per color.

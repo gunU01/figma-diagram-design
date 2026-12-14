@@ -9,6 +9,17 @@ Build diagrams as editable Figma layers. Never paste a flattened image of a diag
 
 If your client has a `figma-use` skill, load it before any `use_figma` call.
 
+## Reworking an existing diagram
+
+Before planning, screenshot the original and write down:
+
+- **Keep:** what already works, such as zones, numbering, grouping, reading order, color progression and density.
+- **Fix:** the specific problems you will solve.
+
+An original strength stays unless the user asks to change it.
+
+Run the audit on the original too. Its findings are measured items for the **Fix** list, and the baseline for the proposal.
+
 ## 1. Plan before drawing
 
 State in a few lines:
@@ -25,6 +36,7 @@ Use a table or plain text instead when the content is a list with no relationshi
 Per diagram:
 
 - At most 9 nodes and 12 connectors. Above that, split it.
+- If it is still over and no content may be cut, keep the zones that organize the original, report that it is over budget, and ask what can be cut. Splitting a frame or enlarging type does not by itself reduce density.
 - Accent color on 1 or 2 focal elements.
 - No shadows.
 - One idea per node: a title and at most two lines of description.
@@ -60,17 +72,39 @@ Use only what the user or their sources confirmed. Do not add numbers, claims or
 When the user asks for design options:
 
 1. Ask yourself what may change: shape, list styling, copy or layout. Change only that. If it is unclear, ask.
-2. Build the requested number as frames beside the page, numbered top to bottom, named `(proposal) <topic> N`.
-3. Keep the same content in every option unless the user asked for copy options.
-4. Apply the chosen one to the original, then delete only the frames you made. Keep frames the user edited until they say otherwise.
+2. Build the requested number as frames beside the page, numbered top to bottom, named `(proposal) <topic> N`. If the user or the file already uses another label, such as `(시안)`, use that.
+3. Keep the same content in every option unless the user asked for copy options. Zone headings and numbers are content too.
+4. When reworking, one option keeps the original structure and only refines it. It counts toward the requested number. Build it by cloning the original and editing the clone, not by redrawing it.
+   - After enlarging text, re-center centered captions, resize label boxes, and look for items that moved close to a zone edge.
+   - After darkening fills for contrast, check that a light-to-dark sequence still reads as even steps.
+5. Compare each option with the original (section 10) before recommending one.
+6. Apply the chosen one to the original, then delete only the frames you made. Keep frames the user edited until they say otherwise.
 
 ## 8. Helpers and audit
 
-- `scripts/helpers.js`: paste the functions you need into a `use_figma` script.
-- `scripts/audit.js`: set `ROOT_ID` and run it. It reports text overlaps, out-of-frame layers, clipped layers, the lowest edge and low-contrast text. It is read-only.
+- `scripts/helpers.js`: paste the functions you need into a `use_figma` script. `connector` takes `{ weight, dash }`; `edgeLabel` puts a boxed label on a line.
+- `scripts/audit.js`: set `ROOT_ID` and run it. It reports text overlaps, out-of-frame layers, clipped layers, the lowest edge, text smaller than `MIN_SIZE` and low-contrast text. Set `MIN_SIZE` to the smallest size the page accepts. It is read-only.
 
-The audit uses bounding boxes and an estimated background, so treat each finding as something to look at, not a verdict. It does not check connector routing, wording or facts.
+The audit uses bounding boxes and an estimated background, so treat each finding as something to look at, not a verdict. It does not check connector routing, wording, facts or orphan lines. A clean audit means no detected defects, not a better diagram.
 
 ## 9. Done means checked
 
 Take a screenshot after the last change and look at it. Report what you checked, what you did not, and every copy change you made.
+
+## 10. Better than the original?
+
+When reworking, view the original and each option side by side at the same scale, then judge:
+
+| Question | |
+|---|---|
+| Can the overall structure be read at a glance as well as before? | |
+| Is the reading order as clear? | |
+| Does it look no denser? | |
+| Is every item on the **Keep** list still there? | |
+| Is each problem on the **Fix** list solved? | |
+| Would the user notice the difference at page size, without being told where to look? | |
+
+Answer each with better, same or worse, with one reason. Recommend an option only if nothing is worse and at least one thing is better. Otherwise say the original is better and recommend keeping it. Better audit numbers alone do not count as a noticeable improvement; if the change is subtle, say so. This is your own judgment, so show the comparison and let the user decide.
+
+If all content and layout must stay, say before building that the difference will be small. A visible gain in a dense diagram usually needs less text or more space, so propose what to cut and get approval.
+

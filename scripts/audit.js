@@ -1,6 +1,7 @@
-// Read-only audit for one frame. Set ROOT_ID (and MAX_BOTTOM if the page has a limit), then run with use_figma.
+// Read-only audit for one frame. Set ROOT_ID (and MIN_SIZE, MAX_BOTTOM if the page has a limit), then run with use_figma.
 const ROOT_ID = "0:0";
 const MAX_BOTTOM = null; // lowest allowed y inside the root, for example 1385
+const MIN_SIZE = 10; // smallest font size you accept, in frame units
 const LIMIT = 15; // findings returned per check
 const TOL = 1;
 
@@ -46,6 +47,10 @@ for (let i = 0; i < texts.length; i++) {
 }
 
 const lowest = nodes.reduce((m, n) => Math.max(m, box(n).y + box(n).height - R.y), 0);
+
+const smallText = texts
+  .map((t) => ({ ...tag(t), size: Math.min(...t.getStyledTextSegments(["fontSize"]).map((s) => s.fontSize)) }))
+  .filter((t) => t.size < MIN_SIZE);
 
 // Contrast: composite every solid fill painted under the text's center, in paint order.
 const order = [root, ...root.findAll(() => true)];
@@ -117,6 +122,7 @@ return {
   clipped: pack(clipped),
   lowestEdge: Math.round(lowest),
   overBottomLimit: MAX_BOTTOM === null ? null : lowest > MAX_BOTTOM,
+  smallText: pack(smallText),
   lowContrast: pack(lowContrast),
   contrastUnchecked: pack(unchecked),
 };
